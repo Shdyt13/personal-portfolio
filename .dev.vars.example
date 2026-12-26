@@ -1,0 +1,17 @@
+# Copy this file to .dev.vars for local Wrangler development.
+# Production secrets MUST be set via `wrangler secret put <NAME>`.
+
+ENVIRONMENT=development
+ALLOW_DEV_ADMIN_BYPASS=true
+
+# Cloudflare Access (required in production)
+CF_ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+CF_ACCESS_AUD=your-cloudflare-access-aud-tag
+
+# Cloudflare Turnstile (optional in local dev, required in production)
+TURNSTILE_SITE_KEY=
+TURNSTILE_SECRET_KEY=
+
+# Transactional Email (Resend)
+RESEND_API_KEY=
+EMAIL_FROM=Portfolio Contact <noreply@yourdomain.com>

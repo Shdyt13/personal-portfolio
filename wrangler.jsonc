@@ -1,0 +1,37 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "personal-portfolio-cms",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2025-02-24",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
+  },
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/", "/projects/*", "/api/*", "/cv", "/media/*", "/sitemap.xml"]
+  },
+  "vars": {
+    "ENVIRONMENT": "production",
+    "ALLOW_DEV_ADMIN_BYPASS": "false",
+    "ADMIN_EMAIL": "saparhdyt13@gmail.com",
+    "SITE_URL": "https://personal-portfolio-cms.gendigital-id.workers.dev",
+    "TURNSTILE_SITE_KEY": ""
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "portfolio-db",
+      "database_id": "1f04027e-2db7-4ec5-ba0f-5a430bda496a",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  }
+}

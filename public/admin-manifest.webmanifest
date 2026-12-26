@@ -1,0 +1,26 @@
+{
+  "id": "/admin-cms-v2",
+  "name": "Studio Admin — Sapar Hidayat. S",
+  "short_name": "Admin CMS",
+  "description": "Studio Admin Headless CMS untuk mengelola portofolio personal.",
+  "start_url": "/admin/profile",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#040914",
+  "theme_color": "#0B162C",
+  "icons": [
+    {
+      "src": "/shortcut-s-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/shortcut-s-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

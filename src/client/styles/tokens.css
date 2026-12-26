@@ -1,0 +1,294 @@
+@import "tailwindcss";
+
+:root {
+  /* Light Mode — Deeper Warm Stone Canvas + Bright Tactile Neumorphic Cards */
+  --bg-canvas: #dfdfda;
+  --bg-surface: #f7f7f4;
+  --bg-surface-subtle: #eaeae5;
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border-hairline: rgba(15, 23, 42, 0.14);
+  --border-bevel: rgba(15, 23, 42, 0.24);
+
+  /* Controlled single accent (Cobalt) + semantic status */
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.1);
+  --status-open: #059669;
+  --status-limited: #d97706;
+  --status-closed: #dc2626;
+
+  /* Structured badge & chip tokens (adopted from reference card) */
+  --badge-emerald-bg: rgba(5, 150, 105, 0.1);
+  --badge-emerald-border: rgba(5, 150, 105, 0.24);
+  --badge-emerald-text: #047857;
+  --badge-blue-bg: rgba(37, 99, 235, 0.09);
+  --badge-blue-border: rgba(37, 99, 235, 0.22);
+  --badge-blue-text: #1d4ed8;
+  --chip-bg: rgba(15, 23, 42, 0.05);
+  --chip-border: rgba(15, 23, 42, 0.11);
+  --chip-text: #334155;
+
+  /* 3D Geometric Layered Background tokens (Light Mode — warm stone, no pure white) */
+  --geo-plane-1: #d8d8d2;
+  --geo-plane-2: #cecec7;
+  --geo-plane-3: #c3c3bb;
+  --geo-stroke: rgba(15, 23, 42, 0.08);
+  --geo-ridge: rgba(15, 23, 42, 0.06);
+  --geo-shadow: rgba(15, 23, 42, 0.18);
+
+  /* Authentic Neumorphic dual-light shadows (top-left light, bottom-right depth) */
+  --neu-shadow-raised:
+    8px 8px 18px rgba(15, 23, 42, 0.12),
+    -6px -6px 16px rgba(255, 255, 255, 0.82);
+  --neu-shadow-hover:
+    12px 12px 24px rgba(15, 23, 42, 0.15),
+    -8px -8px 20px rgba(255, 255, 255, 0.9);
+  --neu-shadow-sm:
+    4px 4px 10px rgba(15, 23, 42, 0.1),
+    -4px -4px 10px rgba(255, 255, 255, 0.8);
+  --neu-shadow-inset:
+    inset 2px 2px 5px rgba(15, 23, 42, 0.08),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.78);
+  --neu-glass-active-bg: rgba(37, 99, 235, 0.07);
+  --neu-glass-active-border: rgba(37, 99, 235, 0.22);
+  --neu-glass-active-shadow:
+    inset 1.5px 1.5px 4px rgba(15, 23, 42, 0.06),
+    inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.7);
+
+  /* Typography */
+  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+  --font-poster: "Sugo Display", "Anton", Impact, sans-serif;
+  --font-signature: "Dancing Script", cursive;
+  --font-montserrat: "Montserrat", system-ui, -apple-system, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Curated Motion Tokens */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-exit: 160ms;
+  --duration-base: 240ms;
+  --duration-slow: 300ms;
+}
+
+.dark {
+  /* Dark Mode — Deep Midnight Canvas + Elevated Navy-Slate Neumorphic Cards */
+  --bg-canvas: #040914;
+  --bg-surface: #0f1e38;
+  --bg-surface-subtle: #081326;
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #7c8ea6;
+  --border-hairline: rgba(248, 250, 252, 0.16);
+  --border-bevel: rgba(248, 250, 252, 0.28);
+
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.18);
+
+  --badge-emerald-bg: rgba(16, 185, 129, 0.14);
+  --badge-emerald-border: rgba(16, 185, 129, 0.34);
+  --badge-emerald-text: #34d399;
+  --badge-blue-bg: rgba(59, 130, 246, 0.16);
+  --badge-blue-border: rgba(59, 130, 246, 0.34);
+  --badge-blue-text: #60a5fa;
+  --chip-bg: rgba(30, 58, 108, 0.48);
+  --chip-border: rgba(96, 165, 250, 0.22);
+  --chip-text: #e2e8f0;
+
+  /* 3D Geometric Layered Background tokens (Dark Mode — deep midnight navy relief) */
+  --geo-plane-1: #0b1931;
+  --geo-plane-2: #071225;
+  --geo-plane-3: #040b18;
+  --geo-stroke: rgba(148, 163, 184, 0.1);
+  --geo-ridge: rgba(96, 165, 250, 0.12);
+  --geo-shadow: rgba(0, 2, 8, 0.88);
+
+  --neu-shadow-raised:
+    10px 10px 24px rgba(0, 2, 8, 0.86),
+    -4px -4px 14px rgba(34, 64, 116, 0.36);
+  --neu-shadow-hover:
+    14px 14px 30px rgba(0, 2, 8, 0.94),
+    -6px -6px 18px rgba(42, 78, 138, 0.46);
+  --neu-shadow-sm:
+    4px 4px 12px rgba(0, 2, 8, 0.78),
+    -3px -3px 10px rgba(34, 64, 116, 0.32);
+  --neu-shadow-inset:
+    inset 2px 2px 6px rgba(0, 2, 8, 0.42),
+    inset -2px -2px 5px rgba(59, 130, 246, 0.12);
+  --neu-glass-active-bg: rgba(59, 130, 246, 0.12);
+  --neu-glass-active-border: rgba(96, 165, 250, 0.24);
+  --neu-glass-active-shadow:
+    inset 1.5px 1.5px 5px rgba(0, 4, 14, 0.35),
+    inset -1.5px -1.5px 4px rgba(147, 197, 253, 0.1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4,
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+.font-mono-data {
+  font-family: var(--font-mono);
+}
+
+.font-poster {
+  font-family: var(--font-poster);
+  letter-spacing: -0.02em;
+}
+
+.font-signature {
+  font-family: var(--font-signature);
+}
+
+.font-montserrat {
+  font-family: var(--font-montserrat);
+}
+
+/* Neumorphic Surface Primitives */
+.neu-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-bevel);
+  border-radius: 22px;
+  box-shadow: var(--neu-shadow-raised);
+  transition:
+    transform var(--duration-base) var(--ease-out-expo),
+    box-shadow var(--duration-base) var(--ease-out-expo),
+    border-color var(--duration-base) var(--ease-out-expo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .neu-card-interactive:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--neu-shadow-hover);
+    border-color: var(--accent-soft);
+  }
+}
+
+.neu-card-inset {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 16px;
+  box-shadow: var(--neu-shadow-inset);
+}
+
+.neu-glass-active {
+  background-color: var(--neu-glass-active-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--neu-glass-active-border);
+  box-shadow: var(--neu-glass-active-shadow);
+}
+
+.neu-button {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-bevel);
+  border-radius: 14px;
+  box-shadow: var(--neu-shadow-sm);
+  transition:
+    transform var(--duration-exit) var(--ease-out-expo),
+    box-shadow var(--duration-base) var(--ease-out-expo),
+    color var(--duration-base) var(--ease-out-expo);
+}
+
+.neu-button:active {
+  transform: scale(0.96);
+  box-shadow: var(--neu-shadow-inset);
+}
+
+.neu-input {
+  width: 100%;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1px solid var(--border-hairline);
+  border-radius: 14px;
+  box-shadow: var(--neu-shadow-inset);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  outline: none;
+  transition:
+    border-color var(--duration-base) var(--ease-out-expo),
+    box-shadow var(--duration-base) var(--ease-out-expo);
+}
+
+.neu-input:focus,
+.neu-input:focus-within {
+  border-color: var(--accent);
+}
+
+.neu-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Checkerboard transparency preview for Cutout Avatar Studio */
+.checkerboard-bg {
+  background-color: #d8d8d4;
+  background-image:
+    linear-gradient(45deg, #bdbdb8 25%, transparent 25%),
+    linear-gradient(-45deg, #bdbdb8 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #bdbdb8 75%),
+    linear-gradient(-45deg, transparent 75%, #bdbdb8 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+}
+
+.dot-grid-bg {
+  background-image: radial-gradient(
+    circle,
+    rgba(100, 116, 139, 0.28) 1.25px,
+    transparent 1.25px
+  );
+  background-size: 16px 16px;
+}
+
+/* Reference-inspired semantic pills & tech chips */
+.pill-emerald {
+  background-color: var(--badge-emerald-bg);
+  border: 1px solid var(--badge-emerald-border);
+  color: var(--badge-emerald-text);
+  border-radius: 8px;
+}
+
+.pill-blue {
+  background-color: var(--badge-blue-bg);
+  border: 1px solid var(--badge-blue-border);
+  color: var(--badge-blue-text);
+  border-radius: 8px;
+}
+
+.tech-chip {
+  background-color: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--chip-text);
+  border-radius: 8px;
+}
+
+/* Respect accessibility preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
