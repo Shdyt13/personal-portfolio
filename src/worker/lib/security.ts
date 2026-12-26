@@ -7,13 +7,11 @@ export async function verifyTurnstileToken(
   token: string | undefined,
   secretKey: string | undefined,
   remoteIp: string | null,
-  environment: string,
+  _environment: string,
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!secretKey) {
-    if (environment === "development") {
-      return { ok: true };
-    }
-    return { ok: false, error: "Turnstile secret key not configured" };
+  // If Turnstile secret key is not configured yet, fall back to honeypot + IP rate limit
+  if (!secretKey || !secretKey.trim()) {
+    return { ok: true };
   }
 
   if (!token) {

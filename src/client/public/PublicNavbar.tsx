@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowUp,
@@ -42,6 +42,9 @@ export function PublicNavbar({
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("#home");
   const [moreOpen, setMoreOpen] = useState(false);
+  const isManualScrollingRef = useRef<boolean>(false);
+  const scrollIdleTimerRef = useRef<number | null>(null);
+  const maxLockTimerRef = useRef<number | null>(null);
   const t = DICTIONARY[lang];
 
   const navLinks = [
@@ -92,48 +95,102 @@ export function PublicNavbar({
       "contact",
     ];
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target.id) {
-          setActiveSection(`#${visible[0].target.id}`);
-        }
-      },
-      {
-        rootMargin: "-30% 0px -50% 0px",
-        threshold: [0.1, 0.25, 0.5],
-      },
-    );
+    let rafId = 0;
 
-    const observeAll = () => {
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el) observer.observe(el);
+    const releaseManualLock = () => {
+      isManualScrollingRef.current = false;
+      if (scrollIdleTimerRef.current) {
+        window.clearTimeout(scrollIdleTimerRef.current);
+        scrollIdleTimerRef.current = null;
+      }
+      if (maxLockTimerRef.current) {
+        window.clearTimeout(maxLockTimerRef.current);
+        maxLockTimerRef.current = null;
       }
     };
 
-    observeAll();
-    const timer = window.setTimeout(observeAll, 450);
+    const updateActiveFromScroll = () => {
+      rafId = 0;
+      if (isManualScrollingRef.current) {
+        if (scrollIdleTimerRef.current) {
+          window.clearTimeout(scrollIdleTimerRef.current);
+        }
+        scrollIdleTimerRef.current = window.setTimeout(releaseManualLock, 180);
+        return;
+      }
+
+      const docEl = document.documentElement;
+      const scrollBottom = window.scrollY + window.innerHeight;
+      if (scrollBottom >= docEl.scrollHeight - 48) {
+        setActiveSection("#contact");
+        return;
+      }
+
+      // Deterministic trigger line just below the sticky navbar
+      const triggerLine = 150;
+      let current = "#home";
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= triggerLine) {
+          current = `#${id}`;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    const onScrollOrResize = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(updateActiveFromScroll);
+    };
+
+    updateActiveFromScroll();
+    const initTimer = window.setTimeout(updateActiveFromScroll, 450);
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
+    window.addEventListener("scrollend", releaseManualLock, { passive: true });
 
     return () => {
-      window.clearTimeout(timer);
-      observer.disconnect();
+      window.clearTimeout(initTimer);
+      releaseManualLock();
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
+      window.removeEventListener("scrollend", releaseManualLock);
     };
   }, [isHome]);
 
   const handleNavClick = (href: string) => {
     setMoreOpen(false);
     setActiveSection(href);
+    isManualScrollingRef.current = true;
+    if (scrollIdleTimerRef.current) window.clearTimeout(scrollIdleTimerRef.current);
+    if (maxLockTimerRef.current) window.clearTimeout(maxLockTimerRef.current);
+    // Safety release in case already at target (no scroll events fired) or very long scroll
+    scrollIdleTimerRef.current = window.setTimeout(() => {
+      isManualScrollingRef.current = false;
+    }, 320);
+    maxLockTimerRef.current = window.setTimeout(() => {
+      isManualScrollingRef.current = false;
+    }, 2600);
+
     if (!isHome) {
       navigate("/");
       setTimeout(() => {
-        document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+        if (href === "#home") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+        }
       }, 120);
       return;
     }
-    document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+    if (href === "#home") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+    }
   };
 
   return (

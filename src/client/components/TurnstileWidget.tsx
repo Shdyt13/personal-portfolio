@@ -92,13 +92,8 @@ export function TurnstileWidget({
   }, [resetSignal, onToken]);
 
   if (!siteKey) {
-    return (
-      <p className="text-[11px] font-mono-data text-(--text-muted)">
-        Cloudflare Turnstile: aktif otomatis setelah{" "}
-        <code>TURNSTILE_SITE_KEY</code> dikonfigurasi.
-      </p>
-    );
+    return null;
   }
 
-  return <div ref={containerRef} className="min-h-[65px]" />;
+  return <div ref={containerRef} className="min-h-16.25" />;
 }
