@@ -15,3 +15,7 @@ dist/
 .DS_Store
 Thumbs.db
 *.log
+
+# Personal documents & local backups
+CV *.pdf
+portfolio-backup-*.json
