@@ -1,9 +1,10 @@
-# Personal Portfolio & Headless CMS (Cloudflare Edge)
+# Sapar Hidayat. S — Personal Portfolio & Headless CMS
 
-Website portofolio personal sekaligus **Headless CMS** penuh yang dibangun di atas ekosistem **Cloudflare Workers**, **Cloudflare D1**, dan **Cloudflare Workers AI**. Dirancang dengan gaya visual **Editorial Teknis + Neumorphism**, animasi terkurasi berbasis `motion/react`, dukungan **PWA Install Shortcut**, serta **Auto-Translate ID ↔ EN** otomatis di sisi server.
+Website portofolio resmi **Sapar Hidayat. S** sekaligus **Headless CMS** penuh yang dibangun di atas ekosistem **Cloudflare Workers**, **Cloudflare D1**, dan **Cloudflare Workers AI**. Dirancang dengan gaya visual **Editorial Teknis + Neumorphism**, animasi terkurasi berbasis `motion/react`, dukungan **PWA Install Shortcut**, SEO Edge lengkap, serta **Auto-Translate ID ↔ EN** otomatis di sisi server.
 
-- **Live Website:** [https://personal-portfolio-cms.gendigital-id.workers.dev](https://personal-portfolio-cms.gendigital-id.workers.dev)
-- **Studio Admin CMS:** [https://personal-portfolio-cms.gendigital-id.workers.dev/admin](https://personal-portfolio-cms.gendigital-id.workers.dev/admin)
+- **Live Website:** [https://saparhidayat.my.id](https://saparhidayat.my.id)
+- **Studio Admin CMS:** [https://saparhidayat.my.id/admin](https://saparhidayat.my.id/admin)
+- **Sitemap XML:** [https://saparhidayat.my.id/sitemap.xml](https://saparhidayat.my.id/sitemap.xml)
 
 ---
 
@@ -21,8 +22,9 @@ Website portofolio personal sekaligus **Headless CMS** penuh yang dibangun di at
 - **Dwibahasa (`ID | EN`) & Tema (`Terang | Gelap`):**
   - Mode terang (`#DFDFDA` / `#F7F7F4`) dan mode gelap (`#040914` / `#0F1E38`) dengan latar **3D Geometric Layered Background**.
   - Navigasi sticky full-width dengan *active section observer* pada Desktop/Tablet, serta **Mobile Bottom Navigation Bar** (4 menu utama + menu `··· Lainnya`).
-- **SEO & Edge Rendering:**
-  - `HTMLRewriter` di Edge menyuntikkan tag **Open Graph** dan **JSON-LD** (`Person` & `CreativeWork`) secara dinamis, plus `/sitemap.xml` otomatis.
+- **SEO & Edge Rendering (`saparhidayat.my.id`):**
+  - `HTMLRewriter` di Edge menyuntikkan tag **Open Graph**, **Twitter Card**, `<link rel="canonical">`, dan **JSON-LD** (`Person`, `WebSite`, & `CreativeWork`) secara dinamis.
+  - Redirect `301` otomatis dari `www.saparhidayat.my.id` ke `saparhidayat.my.id`, `/robots.txt` (`noindex` untuk `/admin`), serta `/sitemap.xml` dinamis.
 
 ### 2. Studio Admin CMS (`/admin`)
 - **Autentikasi Aman:** Halaman login khusus (`/admin/login`) dengan cookie sesi `HttpOnly; Secure; SameSite=Lax` bertanda tangan **HMAC-SHA256** (masa aktif 7 hari), *rate limiter* percobaan login, tombol **Logout**, serta dukungan opsional **Cloudflare Access JWT** (`RS256`).
@@ -184,5 +186,6 @@ Panduan produksi yang lebih lengkap tersedia di [DEPLOYMENT.md](./DEPLOYMENT.md)
 ## Penulis
 
 **Sapar Hidayat. S**
+- Website: [https://saparhidayat.my.id](https://saparhidayat.my.id)
 - GitHub: [https://github.com/Shdyt13](https://github.com/Shdyt13)
 - LinkedIn: [https://www.linkedin.com/in/sapar-hidayat-s-200684301/](https://www.linkedin.com/in/sapar-hidayat-s-200684301/)

@@ -9,8 +9,14 @@ import { authRoutes } from "./routes/auth";
 
 const app = new Hono<AppEnv>();
 
-// Request ID + security headers + structured logging middleware
+// Request ID + canonical www->apex redirect + security headers + structured logging middleware
 app.use("*", async (c, next) => {
+  const reqUrl = new URL(c.req.url);
+  if (reqUrl.hostname === "www.saparhidayat.my.id") {
+    reqUrl.hostname = "saparhidayat.my.id";
+    return c.redirect(reqUrl.toString(), 301);
+  }
+
   const requestId = crypto.randomUUID();
   c.set("requestId", requestId);
   const start = Date.now();
@@ -108,8 +114,9 @@ app.get("/sitemap.xml", async (c) => {
     "SELECT slug, updated_at FROM projects WHERE status = 'published' ORDER BY updated_at DESC",
   ).all<{ slug: string; updated_at: string }>();
 
+  const today = new Date().toISOString().slice(0, 10);
   const urls = [
-    `<url><loc>${siteUrl}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
+    `<url><loc>${siteUrl}/</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>`,
     ...rows.results.map(
       (r) =>
         `<url><loc>${siteUrl}/projects/${encodeURIComponent(r.slug)}</loc><lastmod>${r.updated_at.slice(0, 10)}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>`,
@@ -135,12 +142,24 @@ app.all("*", async (c) => {
   const contentType = assetResponse.headers.get("content-type") || "";
   const pathname = new URL(c.req.url).pathname;
 
-  // Inject dynamic Open Graph & JSON-LD only for public HTML routes
-  if (
-    c.req.method !== "GET" ||
-    !contentType.includes("text/html") ||
-    pathname.startsWith("/admin")
-  ) {
+  // Prevent search engines from indexing /admin routes
+  if (c.req.method === "GET" && contentType.includes("text/html") && pathname.startsWith("/admin")) {
+    return new HTMLRewriter()
+      .on("meta[name='robots']", {
+        element(el) {
+          el.setAttribute("content", "noindex, nofollow");
+        },
+      })
+      .on("title", {
+        element(el) {
+          el.setInnerContent("Studio Admin — Sapar Hidayat. S");
+        },
+      })
+      .transform(assetResponse);
+  }
+
+  // Inject dynamic Open Graph, Twitter Card & JSON-LD only for public HTML routes
+  if (c.req.method !== "GET" || !contentType.includes("text/html")) {
     return assetResponse;
   }
 
@@ -148,20 +167,26 @@ app.all("*", async (c) => {
   const canonicalUrl = `${siteUrl}${pathname === "/" ? "" : pathname}`;
 
   const profile = await c.env.DB.prepare(
-    "SELECT full_name, headline_id, summary_short_id, avatar_key, social_links_json FROM profile_settings WHERE id = 1",
+    "SELECT full_name, headline_id, summary_short_id, location, avatar_key, social_links_json FROM profile_settings WHERE id = 1",
   ).first<{
     full_name: string;
     headline_id: string;
     summary_short_id: string;
+    location: string | null;
     avatar_key: string | null;
     social_links_json: string;
   }>();
 
+  const ownerName = profile?.full_name || "Sapar Hidayat. S";
   let pageTitle = profile
-    ? `${profile.full_name} — ${profile.headline_id}`
-    : "Personal Portfolio";
-  let pageDesc = profile?.summary_short_id || "Personal engineering portfolio.";
-  let ogImage = profile?.avatar_key ? `${siteUrl}/media/${profile.avatar_key}` : "";
+    ? `${ownerName} — ${profile.headline_id}`
+    : "Sapar Hidayat. S — Software Engineer";
+  let pageDesc =
+    profile?.summary_short_id ||
+    "Portofolio resmi Sapar Hidayat. S — Software Engineer berfokus pada Full-Stack Web, Cloudflare Edge, dan Applied AI.";
+  let ogImage = profile?.avatar_key
+    ? `${siteUrl}/media/${profile.avatar_key}`
+    : `${siteUrl}/shortcut-s-512.png`;
   let jsonLd: Record<string, unknown> | null = null;
 
   const projectMatch = pathname.match(/^\/projects\/([^/]+)\/?$/);
@@ -174,7 +199,7 @@ app.all("*", async (c) => {
       .first<{ title_id: string; summary_id: string; thumbnail_key: string | null }>();
 
     if (project) {
-      pageTitle = `${project.title_id} — ${profile?.full_name || "Case Study"}`;
+      pageTitle = `${project.title_id} — ${ownerName}`;
       pageDesc = project.summary_id;
       if (project.thumbnail_key) {
         ogImage = `${siteUrl}/media/${project.thumbnail_key}`;
@@ -185,39 +210,72 @@ app.all("*", async (c) => {
         name: project.title_id,
         description: project.summary_id,
         url: canonicalUrl,
-        ...(ogImage ? { image: ogImage } : {}),
-        ...(profile ? { author: { "@type": "Person", name: profile.full_name } } : {}),
+        image: ogImage,
+        author: {
+          "@type": "Person",
+          name: ownerName,
+          url: siteUrl,
+        },
       };
     }
-  } else if (profile) {
+  } else {
     let sameAs: string[] = [];
     try {
-      const parsed = JSON.parse(profile.social_links_json || "[]") as { url?: string }[];
+      const parsed = JSON.parse(profile?.social_links_json || "[]") as { url?: string }[];
       sameAs = parsed.map((s) => s.url).filter((u): u is string => Boolean(u));
     } catch {
       sameAs = [];
     }
     jsonLd = {
       "@context": "https://schema.org",
-      "@type": "Person",
-      name: profile.full_name,
-      jobTitle: profile.headline_id,
-      description: profile.summary_short_id,
-      url: siteUrl,
-      ...(ogImage ? { image: ogImage } : {}),
-      ...(sameAs.length > 0 ? { sameAs } : {}),
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": `${siteUrl}/#person`,
+          name: ownerName,
+          alternateName: ["Sapar Hidayat", "Sapar Hidayat. S", "Shdyt13"],
+          jobTitle: profile?.headline_id || "Software Engineer",
+          description: pageDesc,
+          url: siteUrl,
+          image: ogImage,
+          ...(profile?.location
+            ? {
+                homeLocation: {
+                  "@type": "Place",
+                  name: profile.location,
+                },
+              }
+            : {}),
+          ...(sameAs.length > 0 ? { sameAs } : {}),
+        },
+        {
+          "@type": "WebSite",
+          "@id": `${siteUrl}/#website`,
+          name: `${ownerName} — Portfolio`,
+          url: siteUrl,
+          description: pageDesc,
+          inLanguage: ["id-ID", "en-US"],
+          publisher: { "@id": `${siteUrl}/#person` },
+        },
+      ],
     };
   }
 
   const headTags = [
     `<meta name="description" content="${escapeHtml(pageDesc)}" />`,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
+    `<meta property="og:site_name" content="${escapeHtml(ownerName)} — Portfolio" />`,
+    `<meta property="og:locale" content="id_ID" />`,
+    `<meta property="og:locale:alternate" content="en_US" />`,
     `<meta property="og:type" content="${projectMatch ? "article" : "website"}" />`,
     `<meta property="og:title" content="${escapeHtml(pageTitle)}" />`,
     `<meta property="og:description" content="${escapeHtml(pageDesc)}" />`,
     `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
-    ogImage ? `<meta property="og:image" content="${escapeHtml(ogImage)}" />` : "",
+    `<meta property="og:image" content="${escapeHtml(ogImage)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeHtml(pageTitle)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(pageDesc)}" />`,
+    `<meta name="twitter:image" content="${escapeHtml(ogImage)}" />`,
     jsonLd
       ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replaceAll("<", "\\u003c")}</script>`
       : "",

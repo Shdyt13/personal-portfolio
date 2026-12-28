@@ -14,13 +14,23 @@
     "directory": "./dist/client",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/", "/projects/*", "/api/*", "/cv", "/media/*", "/sitemap.xml"]
+    "run_worker_first": ["/", "/projects/*", "/admin*", "/api/*", "/cv", "/media/*", "/sitemap.xml"]
   },
+  "routes": [
+    {
+      "pattern": "saparhidayat.my.id",
+      "custom_domain": true
+    },
+    {
+      "pattern": "www.saparhidayat.my.id",
+      "custom_domain": true
+    }
+  ],
   "vars": {
     "ENVIRONMENT": "production",
     "ALLOW_DEV_ADMIN_BYPASS": "false",
     "ADMIN_EMAIL": "saparhdyt13@gmail.com",
-    "SITE_URL": "https://personal-portfolio-cms.gendigital-id.workers.dev",
+    "SITE_URL": "https://saparhidayat.my.id",
     "TURNSTILE_SITE_KEY": ""
   },
   "d1_databases": [
