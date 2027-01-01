@@ -283,4 +283,9 @@ export const adminApi = {
       email_status: ContactMessage["email_status"];
       error_note: string | null;
     }>(`/api/admin/messages/${id}/resend`, { method: "POST" }),
+
+  deleteMessage: (id: number) =>
+    requestJson<{ ok: boolean }>(`/api/admin/messages/${id}`, {
+      method: "DELETE",
+    }),
 };

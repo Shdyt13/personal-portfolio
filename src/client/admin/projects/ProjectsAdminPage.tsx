@@ -11,7 +11,7 @@ import {
   X,
 } from "lucide-react";
 import type { Project, Skill } from "../../../shared/types";
-import { adminApi, type ProjectPayload } from "../../lib/api";
+import { adminApi, ApiValidationError, type ProjectPayload } from "../../lib/api";
 import { compressImagePreservingAlpha } from "../../lib/imageCompression";
 import { navigate, usePathname } from "../../lib/router";
 import { NeumorphicCard } from "../../components/NeumorphicCard";
@@ -197,7 +197,15 @@ export function ProjectsAdminPage() {
         navigate("/admin/projects");
       }, 650);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Gagal menyimpan proyek";
+      let msg = err instanceof Error ? err.message : "Gagal menyimpan proyek";
+      if (err instanceof ApiValidationError && err.fieldErrors) {
+        const detailList = Object.entries(err.fieldErrors)
+          .filter(([, errs]) => errs && errs.length > 0)
+          .map(([field, errs]) => `${field}: ${errs!.join(", ")}`);
+        if (detailList.length > 0) {
+          msg = `${msg} (${detailList.join(" | ")})`;
+        }
+      }
       setError(msg);
       setSaveStatus("error");
       toast.error("Gagal menyimpan proyek", msg);

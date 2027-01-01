@@ -186,10 +186,10 @@ export function PopOutAvatar({ profile, lang }: PopOutAvatarProps) {
       {/* Layer z-20: Vertical Editorial Status Label along outer-left edge */}
       {profile.availability_status !== "hidden" && statusLabel && (
         <div
-          className="absolute bottom-4 -left-7 sm:-left-8 z-20 pointer-events-none select-none"
+          className="absolute bottom-3 -left-5 sm:-left-7 z-20 pointer-events-none select-none"
           style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
         >
-          <span className="font-montserrat font-semibold uppercase tracking-[0.22em] text-xs sm:text-sm leading-none text-(--text-muted)">
+          <span className="font-montserrat font-semibold uppercase whitespace-nowrap tracking-[0.18em] sm:tracking-[0.22em] text-[10px] sm:text-xs leading-none text-(--text-muted)">
             {statusLabel}
           </span>
         </div>

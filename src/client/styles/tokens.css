@@ -1,13 +1,17 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  /* Light Mode — Deeper Warm Stone Canvas + Bright Tactile Neumorphic Cards */
-  --bg-canvas: #dfdfda;
-  --bg-surface: #f7f7f4;
-  --bg-surface-subtle: #eaeae5;
+  /* Light Mode — Cool Slate-Navy Canvas Gradient + Soft Blue-Tinted Neumorphic Cards */
+  --bg-canvas: #cddae9;
+  --bg-canvas-gradient: linear-gradient(160deg, #dde6f2 0%, #cddae9 52%, #bccce0 100%);
+  --bg-surface: #e3ecf8;
+  --bg-surface-subtle: #d4e1f3;
+  --bg-card-gradient: linear-gradient(145deg, #eef4fc 0%, #dce7f7 56%, #c6d7f0 100%);
+  --bg-input: rgba(244, 248, 254, 0.82);
   --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
+  --text-secondary: #334155;
+  --text-muted: #475569;
   --border-hairline: rgba(15, 23, 42, 0.14);
   --border-bevel: rgba(15, 23, 42, 0.24);
 
@@ -29,32 +33,32 @@
   --chip-border: rgba(15, 23, 42, 0.11);
   --chip-text: #334155;
 
-  /* 3D Geometric Layered Background tokens (Light Mode — warm stone, no pure white) */
-  --geo-plane-1: #d8d8d2;
-  --geo-plane-2: #cecec7;
-  --geo-plane-3: #c3c3bb;
-  --geo-stroke: rgba(15, 23, 42, 0.08);
-  --geo-ridge: rgba(15, 23, 42, 0.06);
-  --geo-shadow: rgba(15, 23, 42, 0.18);
+  /* 3D Geometric Layered Background tokens (Light Mode — cool deep-blue / navy slate, no cream) */
+  --geo-plane-1: #cfdbed;
+  --geo-plane-2: #c2d1e6;
+  --geo-plane-3: #b4c6df;
+  --geo-stroke: rgba(8, 17, 34, 0.1);
+  --geo-ridge: rgba(8, 17, 34, 0.08);
+  --geo-shadow: rgba(8, 17, 34, 0.22);
 
-  /* Authentic Neumorphic dual-light shadows (top-left light, bottom-right depth) */
+  /* Authentic Neumorphic dual-light shadows (cool ice-blue highlight + navy depth, no harsh white glow) */
   --neu-shadow-raised:
-    8px 8px 18px rgba(15, 23, 42, 0.12),
-    -6px -6px 16px rgba(255, 255, 255, 0.82);
+    8px 8px 18px rgba(15, 30, 56, 0.16),
+    -5px -5px 14px rgba(218, 232, 250, 0.46);
   --neu-shadow-hover:
-    12px 12px 24px rgba(15, 23, 42, 0.15),
-    -8px -8px 20px rgba(255, 255, 255, 0.9);
+    12px 12px 24px rgba(15, 30, 56, 0.2),
+    -6px -6px 16px rgba(224, 236, 252, 0.54);
   --neu-shadow-sm:
-    4px 4px 10px rgba(15, 23, 42, 0.1),
-    -4px -4px 10px rgba(255, 255, 255, 0.8);
+    4px 4px 10px rgba(15, 30, 56, 0.13),
+    -3px -3px 8px rgba(218, 232, 250, 0.44);
   --neu-shadow-inset:
-    inset 2px 2px 5px rgba(15, 23, 42, 0.08),
-    inset -2px -2px 5px rgba(255, 255, 255, 0.78);
-  --neu-glass-active-bg: rgba(37, 99, 235, 0.07);
-  --neu-glass-active-border: rgba(37, 99, 235, 0.22);
+    inset 1px 1px 2.5px rgba(15, 30, 56, 0.08),
+    inset -1px -1px 2.5px rgba(224, 236, 252, 0.48);
+  --neu-glass-active-bg: rgba(37, 99, 235, 0.08);
+  --neu-glass-active-border: rgba(37, 99, 235, 0.24);
   --neu-glass-active-shadow:
-    inset 1.5px 1.5px 4px rgba(15, 23, 42, 0.06),
-    inset -1.5px -1.5px 4px rgba(255, 255, 255, 0.7);
+    inset 1px 1px 2.5px rgba(15, 30, 56, 0.06),
+    inset -1px -1px 2.5px rgba(224, 236, 252, 0.42);
 
   /* Typography */
   --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
@@ -74,8 +78,11 @@
 .dark {
   /* Dark Mode — Deep Midnight Canvas + Elevated Navy-Slate Neumorphic Cards */
   --bg-canvas: #040914;
+  --bg-canvas-gradient: linear-gradient(160deg, #071124 0%, #040914 55%, #02060e 100%);
   --bg-surface: #0f1e38;
   --bg-surface-subtle: #081326;
+  --bg-card-gradient: linear-gradient(145deg, #112240 0%, #0f1e38 60%, #0c1930 100%);
+  --bg-input: rgba(8, 19, 38, 0.55);
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #7c8ea6;
@@ -113,18 +120,20 @@
     4px 4px 12px rgba(0, 2, 8, 0.78),
     -3px -3px 10px rgba(34, 64, 116, 0.32);
   --neu-shadow-inset:
-    inset 2px 2px 6px rgba(0, 2, 8, 0.42),
-    inset -2px -2px 5px rgba(59, 130, 246, 0.12);
+    inset 1px 1px 3px rgba(0, 2, 8, 0.24),
+    inset -1px -1px 3px rgba(59, 130, 246, 0.08);
   --neu-glass-active-bg: rgba(59, 130, 246, 0.12);
   --neu-glass-active-border: rgba(96, 165, 250, 0.24);
   --neu-glass-active-shadow:
-    inset 1.5px 1.5px 5px rgba(0, 4, 14, 0.35),
-    inset -1.5px -1.5px 4px rgba(147, 197, 253, 0.1);
+    inset 1px 1px 3px rgba(0, 4, 14, 0.22),
+    inset -1px -1px 2.5px rgba(147, 197, 253, 0.08);
 }
 
 html {
   scroll-behavior: smooth;
   background-color: var(--bg-canvas);
+  background-image: var(--bg-canvas-gradient);
+  background-attachment: fixed;
   color: var(--text-primary);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
@@ -158,7 +167,7 @@ h4,
 
 /* Neumorphic Surface Primitives */
 .neu-card {
-  background-color: var(--bg-surface);
+  background: var(--bg-card-gradient);
   border: 1px solid var(--border-bevel);
   border-radius: 22px;
   box-shadow: var(--neu-shadow-raised);
@@ -209,7 +218,7 @@ h4,
 
 .neu-input {
   width: 100%;
-  background-color: var(--bg-surface);
+  background-color: var(--bg-input);
   color: var(--text-primary);
   border: 1px solid var(--border-hairline);
   border-radius: 14px;

@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { RefreshCw, Mail, Clock, CheckCircle2, AlertTriangle } from "lucide-react";
+import {
+  RefreshCw,
+  Mail,
+  Clock,
+  CheckCircle2,
+  AlertTriangle,
+  Trash2,
+} from "lucide-react";
 import type { ContactMessage } from "../../../shared/types";
 import { adminApi } from "../../lib/api";
 import { NeumorphicCard } from "../../components/NeumorphicCard";
@@ -12,6 +19,7 @@ export function MessagesAdminPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [resending, setResending] = useState<Record<number, MorphStatus>>({});
+  const [deletingId, setDeletingId] = useState<number | null>(null);
 
   useEffect(() => {
     adminApi
@@ -64,6 +72,23 @@ export function MessagesAdminPage() {
         () => setResending((prev) => ({ ...prev, [id]: "idle" })),
         2200,
       );
+    }
+  };
+
+  const handleDelete = async (msg: ContactMessage) => {
+    if (!window.confirm(`Hapus pesan dari "${msg.sender_name}"?`)) return;
+    setDeletingId(msg.id);
+    try {
+      await adminApi.deleteMessage(msg.id);
+      setMessages((prev) => prev.filter((m) => m.id !== msg.id));
+      toast.success("Pesan dihapus", `Pesan dari ${msg.sender_name} telah dihapus.`);
+    } catch (err) {
+      toast.error(
+        "Gagal menghapus pesan",
+        err instanceof Error ? err.message : "Terjadi kesalahan.",
+      );
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -132,17 +157,30 @@ export function MessagesAdminPage() {
                 </p>
               </div>
 
-              {msg.email_status !== "sent" && (
-                <MorphButton
-                  status={resending[msg.id] ?? "idle"}
-                  onClick={() => handleResend(msg.id)}
-                  idleLabel="Kirim Ulang Email"
-                  loadingLabel="Mengirim..."
-                  successLabel="Terkirim"
-                  errorLabel="Masih Gagal"
-                  icon={<RefreshCw className="w-3.5 h-3.5" />}
-                />
-              )}
+              <div className="flex items-center gap-2">
+                {msg.email_status !== "sent" && (
+                  <MorphButton
+                    status={resending[msg.id] ?? "idle"}
+                    onClick={() => handleResend(msg.id)}
+                    idleLabel="Kirim Ulang Email"
+                    loadingLabel="Mengirim..."
+                    successLabel="Terkirim"
+                    errorLabel="Masih Gagal"
+                    icon={<RefreshCw className="w-3.5 h-3.5" />}
+                  />
+                )}
+
+                <button
+                  type="button"
+                  disabled={deletingId === msg.id}
+                  onClick={() => handleDelete(msg)}
+                  title="Hapus pesan"
+                  className="neu-button px-3 py-2 text-xs font-medium text-(--status-closed) inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{deletingId === msg.id ? "Menghapus..." : "Hapus"}</span>
+                </button>
+              </div>
             </div>
 
             <div className="neu-card-inset p-4 text-sm text-(--text-secondary) whitespace-pre-wrap leading-relaxed">

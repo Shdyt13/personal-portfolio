@@ -203,11 +203,7 @@ export function PublicNavbar({
             : ""
         }`}
       >
-        <div
-          className={`max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3 transition-all duration-300 ${
-            scrolled ? "py-3 md:py-3.5" : "py-3.5 md:py-5"
-          }`}
-        >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 md:py-4 flex items-center justify-between gap-3">
           <button
             type="button"
             onClick={() => handleNavClick("#home")}

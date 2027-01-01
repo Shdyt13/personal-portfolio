@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from "react";
-import { Eye, EyeOff, Plus, Trash2 } from "lucide-react";
+import { useMemo, useState, type FormEvent } from "react";
+import { Eye, EyeOff, Plus, Search, Trash2 } from "lucide-react";
 import type { Skill } from "../../../shared/types";
 import { adminApi } from "../../lib/api";
 import { NeumorphicCard } from "../../components/NeumorphicCard";
@@ -29,6 +29,30 @@ export function SkillsManagerTab({
   const [sortOrder, setSortOrder] = useState(skills.length + 1);
   const [addStatus, setAddStatus] = useState<MorphStatus>("idle");
   const [error, setError] = useState<string | null>(null);
+
+  const [filterCategory, setFilterCategory] = useState<string>("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const categories = useMemo(() => {
+    const unique = new Set<string>(DEFAULT_CATEGORIES);
+    for (const s of skills) unique.add(s.category);
+    return Array.from(unique);
+  }, [skills]);
+
+  const filteredSkills = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return [...skills]
+      .filter((s) => {
+        if (filterCategory !== "ALL" && s.category !== filterCategory) {
+          return false;
+        }
+        if (q && !s.name.toLowerCase().includes(q) && !s.category.toLowerCase().includes(q)) {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => a.sort_order - b.sort_order || a.name.localeCompare(b.name));
+  }, [skills, filterCategory, searchQuery]);
 
   const handleAdd = async (e: FormEvent) => {
     e.preventDefault();
@@ -103,11 +127,12 @@ export function SkillsManagerTab({
     }
   };
 
-  const handleDelete = async (id: number) => {
+  const handleDelete = async (skill: Skill) => {
+    if (!window.confirm(`Hapus skill "${skill.name}"?`)) return;
     try {
-      await adminApi.deleteSkill(id);
-      onSkillsChanged(skills.filter((s) => s.id !== id));
-      toast.success("Skill dihapus");
+      await adminApi.deleteSkill(skill.id);
+      onSkillsChanged(skills.filter((s) => s.id !== skill.id));
+      toast.success("Skill dihapus", skill.name);
     } catch (err) {
       toast.error(
         "Gagal menghapus skill",
@@ -115,11 +140,6 @@ export function SkillsManagerTab({
       );
     }
   };
-
-  const grouped = skills.reduce<Record<string, Skill[]>>((acc, item) => {
-    (acc[item.category] ??= []).push(item);
-    return acc;
-  }, {});
 
   return (
     <div className="space-y-6">
@@ -154,7 +174,7 @@ export function SkillsManagerTab({
               onChange={(e) => setCategory(e.target.value)}
               className="neu-input cursor-pointer"
             >
-              {DEFAULT_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>
@@ -199,72 +219,141 @@ export function SkillsManagerTab({
         {error && <p className="text-xs text-(--status-closed)">{error}</p>}
       </NeumorphicCard>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {Object.entries(grouped).map(([cat, list]) => (
-          <NeumorphicCard key={cat} className="p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-display text-sm font-semibold">{cat}</h3>
-              <span className="font-mono-data text-[11px] text-(--text-muted)">
-                {list.length} item
-              </span>
+      {/* Structured Table View */}
+      <NeumorphicCard className="p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 className="font-display text-base font-semibold">
+              Daftar Skill ({filteredSkills.length})
+            </h3>
+            <p className="text-xs text-(--text-muted)">
+              Kelola level, visibilitas, dan penghapusan skill langsung dari tabel.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="neu-input flex items-center gap-2 py-1.5 px-3 w-full sm:w-52">
+              <Search className="w-3.5 h-3.5 text-(--text-muted) shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Cari skill..."
+                className="flex-1 min-w-0 bg-transparent border-0 outline-none text-xs text-(--text-primary) placeholder:text-(--text-muted)"
+              />
             </div>
 
-            <div className="space-y-2.5">
-              {list.map((skill) => (
-                <div
+            <select
+              value={filterCategory}
+              onChange={(e) => setFilterCategory(e.target.value)}
+              className="neu-input py-1.5 px-3 text-xs w-full sm:w-auto cursor-pointer"
+            >
+              <option value="ALL">Semua Kategori</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="overflow-x-auto -mx-2 px-2">
+          <table className="w-full text-left border-collapse min-w-150">
+            <thead>
+              <tr className="border-b border-(--border-hairline) text-[11px] font-mono-data uppercase tracking-wider text-(--text-muted)">
+                <th className="py-2.5 px-3 w-14">No</th>
+                <th className="py-2.5 px-3">Nama Skill</th>
+                <th className="py-2.5 px-3">Kategori</th>
+                <th className="py-2.5 px-3 w-36">Level</th>
+                <th className="py-2.5 px-3 w-28">Status</th>
+                <th className="py-2.5 px-3 w-28 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-(--border-hairline) text-sm">
+              {filteredSkills.map((skill) => (
+                <tr
                   key={skill.id}
-                  className={`neu-card-inset px-3.5 py-2.5 flex items-center justify-between gap-2 ${
+                  className={`transition-colors hover:bg-(--bg-surface-subtle)/50 ${
                     skill.is_visible ? "" : "opacity-55"
                   }`}
                 >
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">{skill.name}</p>
-                    <p className="font-mono-data text-[10px] text-(--text-muted)">
-                      #{skill.sort_order}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
+                  <td className="py-2.5 px-3 font-mono-data text-xs text-(--text-muted)">
+                    #{skill.sort_order}
+                  </td>
+                  <td className="py-2.5 px-3 font-medium text-(--text-primary)">
+                    {skill.name}
+                  </td>
+                  <td className="py-2.5 px-3 text-xs text-(--text-secondary)">
+                    {skill.category}
+                  </td>
+                  <td className="py-2.5 px-3">
                     <select
                       value={skill.level}
                       onChange={(e) =>
                         updateLevel(skill, e.target.value as Skill["level"])
                       }
-                      className="neu-button px-2 py-1 text-[11px] font-mono-data cursor-pointer"
+                      aria-label={`Level ${skill.name}`}
+                      className="neu-button px-2.5 py-1 text-xs font-mono-data cursor-pointer"
                     >
                       <option value="core">Core</option>
                       <option value="working">Working</option>
                       <option value="exploring">Exploring</option>
                     </select>
-
-                    <button
-                      type="button"
-                      onClick={() => toggleVisibility(skill)}
-                      title={skill.is_visible ? "Sembunyikan" : "Tampilkan"}
-                      className="neu-button p-1.5 cursor-pointer"
+                  </td>
+                  <td className="py-2.5 px-3">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-md font-mono-data text-[10px] font-semibold uppercase border ${
+                        skill.is_visible
+                          ? "bg-emerald-600/12 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border-emerald-600/25"
+                          : "bg-slate-600/10 text-slate-600 dark:text-slate-400 border-slate-600/20"
+                      }`}
                     >
-                      {skill.is_visible ? (
-                        <Eye className="w-3.5 h-3.5 text-(--accent)" />
-                      ) : (
-                        <EyeOff className="w-3.5 h-3.5 text-(--text-muted)" />
-                      )}
-                    </button>
+                      {skill.is_visible ? "Tampil" : "Sembunyi"}
+                    </span>
+                  </td>
+                  <td className="py-2.5 px-3">
+                    <div className="flex items-center justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleVisibility(skill)}
+                        title={skill.is_visible ? "Sembunyikan" : "Tampilkan"}
+                        className="neu-button p-1.5 cursor-pointer"
+                      >
+                        {skill.is_visible ? (
+                          <Eye className="w-3.5 h-3.5 text-(--accent)" />
+                        ) : (
+                          <EyeOff className="w-3.5 h-3.5 text-(--text-muted)" />
+                        )}
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleDelete(skill.id)}
-                      title="Hapus skill"
-                      className="neu-button p-1.5 text-(--status-closed) cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDelete(skill)}
+                        title="Hapus skill"
+                        className="neu-button p-1.5 text-(--status-closed) cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
               ))}
-            </div>
-          </NeumorphicCard>
-        ))}
-      </div>
+
+              {filteredSkills.length === 0 && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-8 text-center text-xs text-(--text-muted)"
+                  >
+                    Tidak ada skill yang sesuai dengan filter.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </NeumorphicCard>
     </div>
   );
 }

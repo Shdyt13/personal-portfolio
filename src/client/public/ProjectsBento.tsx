@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, GitBranch, X } from "lucide-react";
+import { ArrowUpRight, Filter, GitBranch, X } from "lucide-react";
 import type { Project } from "../../shared/types";
 import { DICTIONARY, pickLocalized, type Lang } from "../lib/i18n";
 import {
@@ -76,10 +76,10 @@ export function ProjectsBento({
                 type="button"
                 whileTap={MOTION_PRESS}
                 onClick={() => onSelectCategory(cat)}
-                className={`relative px-3 py-1.5 rounded-[13px] text-xs font-mono-data cursor-pointer transition-colors ${
+                className={`relative px-3.5 py-1.5 rounded-full text-xs font-medium cursor-pointer transition-all ${
                   isActive
-                    ? "neu-card-inset text-(--accent) font-semibold"
-                    : "neu-button text-(--text-secondary)"
+                    ? "bg-(--accent) text-white shadow-sm border border-transparent font-semibold"
+                    : "neu-button text-(--text-secondary) hover:text-(--text-primary)"
                 }`}
               >
                 {cat === "ALL" ? t.allCategories : cat}
@@ -90,18 +90,30 @@ export function ProjectsBento({
       </div>
 
       {activeSkill && (
-        <div className="flex items-center gap-2">
-          <span className="neu-card-inset px-3.5 py-1.5 text-xs font-mono-data inline-flex items-center gap-2 text-(--accent)">
-            Skill: {activeSkill}
-            <button
-              type="button"
-              onClick={onClearSkill}
-              aria-label={t.clearSkill}
-              className="hover:opacity-75 cursor-pointer"
-            >
-              <X className="w-3.5 h-3.5" />
-            </button>
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 rounded-2xl border border-amber-600/30 bg-amber-500/12 dark:border-amber-400/30 dark:bg-amber-500/15">
+          <div className="flex items-center gap-2.5 text-xs text-(--text-primary)">
+            <Filter className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+            <span>
+              {lang === "en" ? "Filtering by skill:" : "Menyaring berdasarkan skill:"}{" "}
+              <strong className="font-semibold text-amber-900 dark:text-amber-200">
+                {activeSkill}
+              </strong>
+            </span>
+            <span className="font-mono-data text-[11px] text-(--text-muted)">
+              ({filtered.length} {lang === "en" ? "projects" : "proyek"})
+            </span>
+          </div>
+
+          <motion.button
+            type="button"
+            whileTap={MOTION_PRESS}
+            onClick={onClearSkill}
+            aria-label={t.clearSkill}
+            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-red-600/12 text-red-700 dark:bg-red-500/20 dark:text-red-300 border border-red-600/25 dark:border-red-400/30 hover:bg-red-600/20 cursor-pointer transition-colors"
+          >
+            <span>{lang === "en" ? "Clear Filter" : "Batalkan Filter"}</span>
+            <X className="w-3.5 h-3.5" />
+          </motion.button>
         </div>
       )}
 
@@ -242,8 +254,8 @@ export function ProjectsBento({
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between gap-2">
-                      {primaryUrl ? (
+                    {primaryUrl && (
+                      <div className="flex items-center gap-2">
                         <a
                           href={primaryUrl}
                           target="_blank"
@@ -254,27 +266,8 @@ export function ProjectsBento({
                           <span>{primaryLabel}</span>
                           <ArrowUpRight className="w-3.5 h-3.5" />
                         </a>
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/projects/${project.slug}`)}
-                          className="text-xs font-medium text-(--accent) hover:underline inline-flex items-center gap-1.5 cursor-pointer"
-                        >
-                          <span>{t.readCaseStudy}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-
-                      {primaryUrl && (
-                        <button
-                          type="button"
-                          onClick={() => navigate(`/projects/${project.slug}`)}
-                          className="font-mono-data text-[11px] text-(--text-muted) hover:text-(--text-primary) transition-colors cursor-pointer"
-                        >
-                          {t.readCaseStudy}
-                        </button>
-                      )}
-                    </div>
+                      </div>
+                    )}
                   </div>
                 </NeumorphicCard>
               </motion.article>

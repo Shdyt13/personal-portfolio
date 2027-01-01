@@ -110,7 +110,7 @@ export function PublicFooter({ profile, lang, isHome }: PublicFooterProps) {
             <h3 className="font-mono-data text-[11px] uppercase tracking-widest text-(--text-muted)">
               {lang === "en" ? "Connect & Social Media" : "Sosial Media & Tautan"}
             </h3>
-            <div className="flex flex-wrap gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5">
               {socialLinks.map((link) => {
                 const Icon = getSocialIcon(link.label, link.url);
                 return (
@@ -119,11 +119,13 @@ export function PublicFooter({ profile, lang, isHome }: PublicFooterProps) {
                     href={link.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="neu-button px-3.5 py-2 text-xs font-medium text-(--text-primary) hover:text-(--accent) inline-flex items-center gap-2"
+                    className="neu-button w-full px-3.5 py-2.5 text-xs font-medium text-(--text-primary) hover:text-(--accent) flex items-center justify-between gap-2"
                   >
-                    <Icon className="w-3.5 h-3.5 text-(--accent)" />
-                    <span>{link.label}</span>
-                    <ArrowUpRight className="w-3 h-3 text-(--text-muted)" />
+                    <span className="inline-flex items-center gap-2 min-w-0">
+                      <Icon className="w-3.5 h-3.5 text-(--accent) shrink-0" />
+                      <span className="truncate">{link.label}</span>
+                    </span>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-(--text-muted) shrink-0" />
                   </a>
                 );
               })}
@@ -133,11 +135,15 @@ export function PublicFooter({ profile, lang, isHome }: PublicFooterProps) {
                   href="/cv"
                   target="_blank"
                   rel="noreferrer"
-                  className="neu-button px-3.5 py-2 text-xs font-semibold text-(--accent) inline-flex items-center gap-2"
+                  className="neu-button w-full px-3.5 py-2.5 text-xs font-semibold text-(--accent) flex items-center justify-between gap-2"
                 >
-                  <FileText className="w-3.5 h-3.5" />
-                  <span>{lang === "en" ? "View CV" : "Lihat CV"}</span>
-                  <ArrowUpRight className="w-3 h-3" />
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    <FileText className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">
+                      {lang === "en" ? "View CV" : "Lihat CV"}
+                    </span>
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                 </a>
               )}
             </div>

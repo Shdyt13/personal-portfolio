@@ -820,6 +820,17 @@ adminRoutes.post("/messages/:id/resend", async (c) => {
   });
 });
 
+adminRoutes.delete("/messages/:id", async (c) => {
+  const id = Number(c.req.param("id"));
+  if (!Number.isInteger(id) || id <= 0) {
+    return c.json({ error: "ID pesan tidak valid" }, 400);
+  }
+  await c.env.DB.prepare("DELETE FROM contact_messages WHERE id = ?")
+    .bind(id)
+    .run();
+  return c.json({ ok: true });
+});
+
 // --- 1-CLICK BACKUP EXPORT ---
 adminRoutes.get("/export", async (c) => {
   const db = c.env.DB;
